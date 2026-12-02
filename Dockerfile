@@ -17,7 +17,10 @@ COPY build/scripts /scripts
 
 # Upgrade what the Alpine image ships too: a rebuild then picks up packages fixed since the
 # image was published, which Alpine does not republish the image for.
+# An upgraded busybox's post-install adds a klogd user, which takes UID 100 and pushes every
+# later system user (nginx) to a new ID. Nothing here runs klogd, so remove it again.
 RUN apk --no-cache upgrade && \
+  (deluser klogd 2>/dev/null; delgroup klogd 2>/dev/null; true) && \
   apk --no-cache add \
     curl \
     git \
